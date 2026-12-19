@@ -7,6 +7,8 @@ import { validateBookmark, showErrors } from "./lib/validate.js";
 const form = document.getElementById("bookmark-form");
 const list = document.getElementById("bookmark-list");
 const listHeading = document.getElementById("list-heading");
+const listStatus = document.getElementById("list-status");
+const storageWarning = document.getElementById("storage-warning");
 const count = document.getElementById("bookmark-count");
 const resetButton = document.getElementById("reset-bookmarks");
 const resetDialog = document.getElementById("reset-dialog");
@@ -51,14 +53,22 @@ function focusAfterRemove(index) {
   target.focus();
 }
 
+// Says what just changed, on screen and to screen readers. The list itself isn't a
+// live region, because render() replaces every card and all of them could be read out.
+let announceTimer;
+function announce(message) {
+  // Clear first, so the same message twice in a row still counts as a change. The
+  // short wait keeps it from colliding with the screen reader announcing moved focus.
+  listStatus.textContent = "";
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => { listStatus.textContent = message; }, 150);
+}
+
 function warnIfNotSaved(saved) {
-  if (!saved && !document.getElementById("storage-warning")) {
-    const warning = document.createElement("p");
-    warning.id = "storage-warning";
-    warning.className = "notice";
-    warning.textContent = "This browser is blocking storage, so changes will be lost when you leave the page.";
-    list.before(warning);
-  }
+  // Already showing: don't interrupt with the same warning after every change.
+  if (saved || !storageWarning.hidden) return;
+  storageWarning.textContent = "This browser is blocking storage, so changes will be lost when you leave the page.";
+  storageWarning.hidden = false;
 }
 
 form.addEventListener("submit", (event) => {
@@ -77,6 +87,7 @@ form.addEventListener("submit", (event) => {
   bookmarks = result.bookmarks;
   warnIfNotSaved(result.saved);
   render();
+  announce(`Bookmark added. ${bookmarks.length} in the list.`);
   form.reset();
   form.elements.title.focus();
 });
@@ -89,6 +100,7 @@ list.addEventListener("bookmark-remove", (event) => {
   warnIfNotSaved(result.saved);
   render();
   focusAfterRemove(index);
+  announce(`Bookmark removed. ${bookmarks.length} in the list.`);
 });
 
 // Holding Enter clicks a button repeatedly. Focus now lands on the next Remove
@@ -123,6 +135,7 @@ resetDialog.addEventListener("close", () => {
   bookmarks = starterList;
   warnIfNotSaved(clearSaved());
   render();
+  announce("Starter list restored.");
 });
 
 // Start: load saved bookmarks, or the starter list from data/bookmarks.json.
@@ -132,6 +145,7 @@ try {
 } catch (error) {
   const message = document.createElement("p");
   message.className = "notice";
+  message.setAttribute("role", "alert");
   message.textContent = `Couldn't load bookmarks: ${error.message}`;
   list.replaceChildren(message);
 }

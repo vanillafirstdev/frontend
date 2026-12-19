@@ -66,12 +66,15 @@
             <!-- tabindex="-1": main.js can move focus here, but Tab skips it. -->
             <h2 id="list-heading" tabindex="-1">Bookmarks <small id="bookmark-count"></small></h2>
             <button class="btn btn-ghost" type="button" id="reset-bookmarks">Reset to starter list</button>
+            <!-- role="status": screen readers read each new message once they finish speaking. -->
+            <span class="muted" id="list-status" role="status"></span>
         </div>
 
-        <!-- role="alert": screen readers announce this as soon as main.js fills it in. -->
+        <!-- role="alert": screen readers announce these as soon as main.js fills them in. -->
         <p class="notice" id="reset-error" role="alert" hidden></p>
+        <p class="notice" id="storage-warning" role="alert" hidden></p>
 
-        <div class="grid" id="bookmark-list" aria-live="polite">
+        <div class="grid" id="bookmark-list">
             <p class="notice" id="js-notice">Loading bookmarks… If this message stays, the JavaScript didn't load.
                Open the site through a local web server rather than by double-clicking <code>index.html</code>:
                the README explains why and how.</p>
