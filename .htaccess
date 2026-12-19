@@ -1,0 +1,22 @@
+# Security headers for Apache and LiteSpeed, which most shared hosting uses.
+# Netlify and Cloudflare Pages read _headers instead: change both files together.
+# The main Content-Security-Policy is the <meta> tag in each page. Browsers apply both.
+
+# Skipped if the host has mod_headers turned off, so the site still works there.
+<IfModule mod_headers.c>
+    # Stop other sites showing this one in a frame. A <meta> tag can't do this.
+    # X-Frame-Options says the same to older browsers.
+    Header always set Content-Security-Policy "frame-ancestors 'none'"
+    Header always set X-Frame-Options "DENY"
+
+    # Trust the file type the server sends; never guess it from the contents.
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Features this site doesn't use. Remove one from the list if you need it.
+    Header always set Permissions-Policy "camera=(), geolocation=(), microphone=()"
+
+    # HTTPS only. Turn this on only when every page already works over https://.
+    # Browsers remember it, so visitors are locked out if HTTPS breaks later.
+    # 300 is five minutes: raise it to 31536000 (a year) once you're sure.
+    # Header always set Strict-Transport-Security "max-age=300"
+</IfModule>
