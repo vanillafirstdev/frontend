@@ -45,7 +45,8 @@ a { color: inherit; }
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 0 1rem;
+  /* Sides only: a class beats an element, so "padding: 0 1rem" would cancel main's own padding. */
+  padding-inline: 1rem;
 }
 
 main { padding-block: 2rem; }
