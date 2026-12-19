@@ -63,7 +63,8 @@
 
     <section aria-labelledby="list-heading">
         <div class="toolbar">
-            <h2 id="list-heading">Bookmarks <small id="bookmark-count"></small></h2>
+            <!-- tabindex="-1": main.js can move focus here, but Tab skips it. -->
+            <h2 id="list-heading" tabindex="-1">Bookmarks <small id="bookmark-count"></small></h2>
             <button class="btn btn-ghost" type="button" id="reset-bookmarks">Reset to starter list</button>
         </div>
 

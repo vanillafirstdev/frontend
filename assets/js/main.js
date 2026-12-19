@@ -6,6 +6,7 @@ import { validateBookmark, showErrors } from "./lib/validate.js";
 
 const form = document.getElementById("bookmark-form");
 const list = document.getElementById("bookmark-list");
+const listHeading = document.getElementById("list-heading");
 const count = document.getElementById("bookmark-count");
 const resetButton = document.getElementById("reset-bookmarks");
 const resetDialog = document.getElementById("reset-dialog");
@@ -40,6 +41,16 @@ function render() {
   count.textContent = `(${bookmarks.length})`;
 }
 
+// render() replaces every card, so the Remove button that was just pressed is gone
+// and focus with it. Without this, keyboard users are sent back to the top of the page.
+function focusAfterRemove(index) {
+  const buttons = list.querySelectorAll('bookmark-card button[aria-label^="Remove "]');
+  // The next card has moved into the removed one's place. If the last card was
+  // removed, use the new last one. If none are left, use the list's heading.
+  const target = buttons[index] ?? buttons[buttons.length - 1] ?? listHeading;
+  target.focus();
+}
+
 function warnIfNotSaved(saved) {
   if (!saved && !document.getElementById("storage-warning")) {
     const warning = document.createElement("p");
@@ -72,10 +83,18 @@ form.addEventListener("submit", (event) => {
 
 // One listener for every card's Remove button (event delegation).
 list.addEventListener("bookmark-remove", (event) => {
+  const index = bookmarks.findIndex((bookmark) => bookmark.id === event.detail.id);
   const result = removeBookmark(bookmarks, event.detail.id);
   bookmarks = result.bookmarks;
   warnIfNotSaved(result.saved);
   render();
+  focusAfterRemove(index);
+});
+
+// Holding Enter clicks a button repeatedly. Focus now lands on the next Remove
+// button, so without this one long press could delete several bookmarks.
+list.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.repeat) event.preventDefault();
 });
 
 // Reset, step 1: fetch the starter list, then ask. Fetching first means a failed
