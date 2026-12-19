@@ -20,6 +20,9 @@
 </head>
 <body>
 <header class="site-header">
+    <!-- Hidden until focused: the first Tab press shows it, so keyboard users can skip the menu.
+         It moves focus to the h1, whose tabindex="-1" allows that without adding a Tab stop. -->
+    <a class="skip-link" href="#content">Skip to main content</a>
     <nav class="container nav" aria-label="Main">
         <a class="logo" href="index.html">VanillaFirst</a>
         <ul class="nav-links">
@@ -31,7 +34,7 @@
 
 <main class="container">
     <section class="intro">
-        <h1>It runs.</h1>
+        <h1 id="content" tabindex="-1">It runs.</h1>
         <p>This page is plain HTML, styled by plain CSS and brought to life by native ES modules and a
            Web Component. There is no server code: the starter bookmarks come from
            <code>data/bookmarks.json</code> via <code>fetch()</code>, and yours are saved in this browser's

@@ -7,11 +7,13 @@
           content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>About · VanillaFirst Frontend Kit</title>
+    <meta name="description" content="How the VanillaFirst Frontend Kit works: plain HTML pages, CSS and JavaScript modules, with no build step.">
     <link rel="stylesheet" href="assets/css/main.css">
     <link rel="stylesheet" href="assets/css/components.css">
 </head>
 <body>
 <header class="site-header">
+    <a class="skip-link" href="#content">Skip to main content</a>
     <nav class="container nav" aria-label="Main">
         <a class="logo" href="index.html">VanillaFirst</a>
         <ul class="nav-links">
@@ -22,7 +24,7 @@
 </header>
 
 <main class="container">
-    <h1>About this kit</h1>
+    <h1 id="content" tabindex="-1">About this kit</h1>
     <p>Every file here is sent to the browser exactly as written. There is no <code>node_modules</code>,
        no bundler and no compile step between your editor and the page.</p>
     <p>Each page is its own HTML file, so a new page is a copied file and a new link. Start with

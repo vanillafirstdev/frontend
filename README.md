@@ -89,7 +89,7 @@ my-site/
 ## Adding a page
 
 1. Copy `about.html` to `contact.html`. Keep the CSP `<meta>` tag as it is.
-2. Change the `<title>`, the content, and which nav link has `aria-current="page"`.
+2. Change the `<title>`, the description `<meta>` tag, the content, and which nav link has `aria-current="page"`.
 3. Add `<li><a href="contact.html">Contact</a></li>` to the nav in every page.
 
 Link to it as `contact.html`, not `/contact.html`. Relative links are what make the site work in a subfolder and on GitHub Pages.
