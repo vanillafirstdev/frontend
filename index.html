@@ -19,6 +19,11 @@
     <link rel="stylesheet" href="assets/css/components.css">
     <!-- Module scripts are deferred by default and run once the HTML is parsed. -->
     <script type="module" src="assets/js/main.js"></script>
+    <!-- The files main.js imports. Without these lines the browser only finds them after main.js
+         arrives. If you add or remove an import, update this list to match. -->
+    <link rel="modulepreload" href="assets/js/components/bookmark-card.js">
+    <link rel="modulepreload" href="assets/js/lib/store.js">
+    <link rel="modulepreload" href="assets/js/lib/validate.js">
 </head>
 <body>
 <header class="site-header">
