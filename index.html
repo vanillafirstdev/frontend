@@ -3,21 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Tells the browser dark mode is supported before the CSS arrives, to help avoid a white flash. -->
+    <meta name="color-scheme" content="light dark">
     <!-- Content-Security-Policy as a meta tag, because a static site can't send headers.
          Only scripts and styles from this site run: no inline <script>, no onclick="", no style="".
+         base-uri 'none' ignores any <base> tag, which could redirect every relative link and file.
+         require-trusted-types-for makes the browser refuse innerHTML = "text": use textContent.
          (frame-ancestors only works as a real header, so it isn't here; see README.) -->
     <meta http-equiv="Content-Security-Policy"
-          content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+          content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Home · VanillaFirst Frontend Kit</title>
     <meta name="description" content="A bookmark list built with plain HTML, CSS and JavaScript. No build step.">
+    <!-- The tab icon: the SVG stays sharp at any size, the .ico is for browsers that can't use it. -->
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/css/main.css">
     <link rel="stylesheet" href="assets/css/components.css">
     <!-- Module scripts are deferred by default and run once the HTML is parsed. -->
     <script type="module" src="assets/js/main.js"></script>
+    <!-- The files main.js imports. Without these lines the browser only finds them after main.js
+         arrives. If you add or remove an import, update this list to match. -->
+    <link rel="modulepreload" href="assets/js/components/bookmark-card.js">
+    <link rel="modulepreload" href="assets/js/lib/store.js">
+    <link rel="modulepreload" href="assets/js/lib/validate.js">
 </head>
 <body>
 <header class="site-header">
+    <!-- Hidden until focused: the first Tab press shows it, so keyboard users can skip the menu.
+         It moves focus to the h1, whose tabindex="-1" allows that without adding a Tab stop. -->
+    <a class="skip-link" href="#content">Skip to main content</a>
     <nav class="container nav" aria-label="Main">
         <a class="logo" href="index.html">VanillaFirst</a>
         <ul class="nav-links">
@@ -29,7 +44,7 @@
 
 <main class="container">
     <section class="intro">
-        <h1>It runs.</h1>
+        <h1 id="content" tabindex="-1">It runs.</h1>
         <p>This page is plain HTML, styled by plain CSS and brought to life by native ES modules and a
            Web Component. There is no server code: the starter bookmarks come from
            <code>data/bookmarks.json</code> via <code>fetch()</code>, and yours are saved in this browser's
@@ -40,20 +55,22 @@
         <h2 id="add-heading">Add a bookmark</h2>
 
         <!-- novalidate: we run the browser's own validity checks from JavaScript and
-             show the messages next to each field, instead of the browser's pop-up bubbles. -->
+             show the messages next to each field, instead of the browser's pop-up bubbles.
+             Each label wraps its input AND names it with for/id: wrapping is valid on its own,
+             but some voice control software only understands the for/id link. -->
         <form class="stack" id="bookmark-form" novalidate>
-            <label>Title
-                <input name="title" maxlength="80" required aria-describedby="title-error">
+            <label for="bookmark-title">Title
+                <input id="bookmark-title" name="title" maxlength="80" required aria-describedby="title-error">
             </label>
             <p class="field-error" id="title-error" hidden></p>
 
-            <label>Address
-                <input name="url" type="url" placeholder="https://" required aria-describedby="url-error">
+            <label for="bookmark-url">Address
+                <input id="bookmark-url" name="url" type="url" placeholder="https://" required aria-describedby="url-error">
             </label>
             <p class="field-error" id="url-error" hidden></p>
 
-            <label>Note (optional)
-                <input name="note" maxlength="200" aria-describedby="note-error">
+            <label for="bookmark-note">Note (optional)
+                <input id="bookmark-note" name="note" maxlength="200" aria-describedby="note-error">
             </label>
             <p class="field-error" id="note-error" hidden></p>
 
@@ -63,16 +80,35 @@
 
     <section aria-labelledby="list-heading">
         <div class="toolbar">
-            <h2 id="list-heading">Bookmarks <small id="bookmark-count"></small></h2>
+            <!-- tabindex="-1": main.js can move focus here, but Tab skips it. -->
+            <!-- (–) holds the count's place until main.js knows it, so the button doesn't move. -->
+            <h2 id="list-heading" tabindex="-1">Bookmarks <small id="bookmark-count">(–)</small></h2>
             <button class="btn btn-ghost" type="button" id="reset-bookmarks">Reset to starter list</button>
+            <!-- role="status": screen readers read each new message once they finish speaking. -->
+            <span class="muted" id="list-status" role="status"></span>
         </div>
 
-        <div class="grid" id="bookmark-list" aria-live="polite">
+        <!-- role="alert": screen readers announce these as soon as main.js fills them in. -->
+        <p class="notice" id="reset-error" role="alert" hidden></p>
+        <p class="notice" id="storage-warning" role="alert" hidden></p>
+
+        <div class="grid" id="bookmark-list">
             <p class="notice" id="js-notice">Loading bookmarks… If this message stays, the JavaScript didn't load.
                Open the site through a local web server rather than by double-clicking <code>index.html</code>:
                the README explains why and how.</p>
         </div>
     </section>
+
+    <!-- Opened by main.js. method="dialog" closes it without sending anything, and the
+         clicked button's value becomes dialog.returnValue. Focus starts on the safe choice. -->
+    <dialog id="reset-dialog" aria-labelledby="reset-heading" aria-describedby="reset-description">
+        <h2 id="reset-heading">Reset bookmarks?</h2>
+        <p id="reset-description">Replace your bookmarks with the starter list? This can't be undone.</p>
+        <form class="toolbar" method="dialog">
+            <button class="btn btn-ghost" value="cancel" autofocus>Cancel</button>
+            <button class="btn" value="reset">Replace bookmarks</button>
+        </form>
+    </dialog>
 </main>
 
 <footer class="site-footer container">

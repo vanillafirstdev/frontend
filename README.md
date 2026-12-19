@@ -68,6 +68,8 @@ A bookmark list that exercises every layer once:
 my-site/
 ├── index.html                  # Home: the bookmark list
 ├── about.html                  # A second page, to copy for new ones
+├── favicon.svg / favicon.ico   # The tab icon. Change both together
+├── .htaccess / _headers        # Security headers, see Deployment. Change both together
 ├── AGENTS.md / CLAUDE.md       # Instructions for AI coding assistants
 ├── assets/
 │   ├── css/
@@ -89,7 +91,7 @@ my-site/
 ## Adding a page
 
 1. Copy `about.html` to `contact.html`. Keep the CSP `<meta>` tag as it is.
-2. Change the `<title>`, the content, and which nav link has `aria-current="page"`.
+2. Change the `<title>`, the description `<meta>` tag, the content, and which nav link has `aria-current="page"`.
 3. Add `<li><a href="contact.html">Contact</a></li>` to the nav in every page.
 
 Link to it as `contact.html`, not `/contact.html`. Relative links are what make the site work in a subfolder and on GitHub Pages.
@@ -102,13 +104,28 @@ Upload the folder to any static host: GitHub Pages, Netlify (drag the folder ont
 
 GitHub Pages serves project sites from a subfolder (`username.github.io/my-site/`). Every path in the kit is relative, so that works unchanged.
 
+### Security headers
+
+Some protection only works as a real HTTP header, so the kit includes two files that set the same ones:
+
+| Host | File it reads |
+|---|---|
+| Shared hosting (Apache or LiteSpeed) | `.htaccess` |
+| Netlify, Cloudflare Pages | `_headers` |
+| GitHub Pages | Neither: it can't set headers. The CSP `<meta>` tag still works. |
+| Anything else, such as nginx | Neither: copy the headers into the host's own settings. |
+
+Upload both files, because each host ignores the one it doesn't use. Names starting with a dot are often hidden, so check that `.htaccess` was really uploaded. If every page shows "500 Internal Server Error" afterwards, your host doesn't allow these settings: delete `.htaccess` and ask their support.
+
+To check them, open your site, then the browser's developer tools. In the Network tab, reload, click the first request and look for `X-Content-Type-Options` under the response headers.
+
 ---
 
 ## Limits you should know
 
 - **`localStorage` is one browser on one device.** Another visitor, another browser or a cleared cache sees the starter list. Data that should be shared, or that must survive, belongs on a server: that's the Backend or Full-Stack Kit.
 - **Never put anything private in `localStorage`.** Any script on the page can read it.
-- **Some protection needs real headers.** A `<meta>` CSP can't set `frame-ancestors`, so it can't stop other sites putting yours in an `<iframe>`. If that matters, set the header on your host (Netlify `_headers`, Cloudflare Pages `_headers`, or Apache `.htaccess`).
+- **Some protection needs real headers.** A `<meta>` CSP can't set `frame-ancestors`, so it can't stop other sites putting yours in an `<iframe>`. `.htaccess` and `_headers` do that on hosts that read them: see [Security headers](#security-headers).
 - **One file per page means repeated headers and footers.** Change the nav and you change it in every page. That's the trade for having no build step and no server. When it starts to hurt, the Full-Stack Kit's layout file solves it.
 
 ---
