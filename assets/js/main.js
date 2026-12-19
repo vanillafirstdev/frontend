@@ -71,7 +71,7 @@ function warnIfNotSaved(saved) {
   storageWarning.hidden = false;
 }
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   // Stop the browser sending the form anywhere: this page handles it.
   event.preventDefault();
 
@@ -79,17 +79,26 @@ form.addEventListener("submit", (event) => {
   showErrors(form, errors);
   if (Object.keys(errors).length > 0) return;
 
-  const result = addBookmark(bookmarks, {
+  // Copy the values and clear the form now, so a second click can't add it twice.
+  const values = {
     title: form.elements.title.value,
     url: form.elements.url.value,
     note: form.elements.note.value,
-  });
+  };
+  form.reset();
+  form.elements.title.focus();
+
+  // Adding before the list has loaded would save a list without the starter bookmarks,
+  // then lose the new one when they arrive. Usually loading is done and this is instant:
+  // the message only appears if the wait is long enough to notice.
+  announce("Your bookmark will be added when the list has loaded.");
+  await loading;
+
+  const result = addBookmark(bookmarks, values);
   bookmarks = result.bookmarks;
   warnIfNotSaved(result.saved);
   render();
   announce(`Bookmark added. ${bookmarks.length} in the list.`);
-  form.reset();
-  form.elements.title.focus();
 });
 
 // One listener for every card's Remove button (event delegation).
@@ -114,6 +123,7 @@ list.addEventListener("keydown", (event) => {
 resetButton.addEventListener("click", async () => {
   resetError.hidden = true;
   resetError.textContent = "";
+  await loading;
 
   try {
     starterList = await loadStarterList();
@@ -139,13 +149,19 @@ resetDialog.addEventListener("close", () => {
 });
 
 // Start: load saved bookmarks, or the starter list from data/bookmarks.json.
-try {
-  bookmarks = await getBookmarks();
-  render();
-} catch (error) {
-  const message = document.createElement("p");
-  message.className = "notice";
-  message.setAttribute("role", "alert");
-  message.textContent = `Couldn't load bookmarks: ${error.message}`;
-  list.replaceChildren(message);
+async function loadBookmarks() {
+  try {
+    bookmarks = await getBookmarks();
+    render();
+  } catch (error) {
+    const message = document.createElement("p");
+    message.className = "notice";
+    message.setAttribute("role", "alert");
+    message.textContent = `Couldn't load bookmarks: ${error.message}`;
+    list.replaceChildren(message);
+  }
 }
+
+// A promise that finishes when loading does, even if it failed. Adding and resetting
+// wait for it, so they never work on a list that's about to be replaced.
+const loading = loadBookmarks();
