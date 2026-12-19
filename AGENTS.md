@@ -64,6 +64,12 @@ When asked to review code, or before calling a feature finished, check for and q
 
 Give the fix for each.
 
+## Commits
+
+Use Conventional Commits: `type(scope): summary` in the imperative, under 72 characters.
+Types: feat, fix, docs, style, refactor, chore. Scope is optional and names the folder or module.
+Explain the why in the body when the summary can't.
+
 ---
 
 ## This site

@@ -73,6 +73,14 @@ section { margin-block: 2.5rem; }
 
     & a { color: var(--muted); text-decoration: none; }
     & a:hover { color: var(--text); }
+
+    /* Underlined as well as stronger in color, so the current page isn't shown by color alone. */
+    & a[aria-current="page"] {
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+    }
   }
 }
 
