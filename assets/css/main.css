@@ -13,6 +13,8 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, Consolas, Menlo, monospace;
   color-scheme: light dark;
+  /* Keep room for the scrollbar, so the page doesn't jump sideways when one appears. */
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-color-scheme: dark) {

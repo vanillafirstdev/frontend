@@ -73,7 +73,8 @@
     <section aria-labelledby="list-heading">
         <div class="toolbar">
             <!-- tabindex="-1": main.js can move focus here, but Tab skips it. -->
-            <h2 id="list-heading" tabindex="-1">Bookmarks <small id="bookmark-count"></small></h2>
+            <!-- (–) holds the count's place until main.js knows it, so the button doesn't move. -->
+            <h2 id="list-heading" tabindex="-1">Bookmarks <small id="bookmark-count">(–)</small></h2>
             <button class="btn btn-ghost" type="button" id="reset-bookmarks">Reset to starter list</button>
             <!-- role="status": screen readers read each new message once they finish speaking. -->
             <span class="muted" id="list-status" role="status"></span>
