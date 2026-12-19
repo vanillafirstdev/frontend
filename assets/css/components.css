@@ -27,6 +27,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1rem 1.25rem;
+  /* Break a word only when it's too long to fit, such as a pasted address. */
+  overflow-wrap: break-word;
 
   & h3 { margin: 0 0 0.25rem; }
   & p { margin: 0 0 0.75rem; }
@@ -53,7 +55,9 @@ dialog {
   border-radius: var(--radius);
   background: var(--card);
   color: var(--text);
-  max-width: 400px;
+  /* Never wider than the screen, with a gap each side on phones. */
+  max-width: min(400px, calc(100% - 2rem));
+  overflow-wrap: break-word;
 
   &::backdrop { background: rgb(0 0 0 / 0.4); }
 }
