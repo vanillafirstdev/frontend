@@ -45,6 +45,8 @@ export class BookmarkCard extends HTMLElement {
     details.className = "btn btn-ghost";
     details.type = "button";
     details.textContent = "Details";
+    // Every card has this button, so its name says which bookmark it belongs to.
+    details.setAttribute("aria-label", `Details for ${label}`);
     details.addEventListener("click", () => this.openDetails(label, url, note));
 
     actions.append(details);
@@ -71,6 +73,10 @@ export class BookmarkCard extends HTMLElement {
     const dialog = document.createElement("dialog");
     const h = document.createElement("h3");
     h.textContent = label;
+    // Names the dialog after its heading, so screen readers say what opened. A fixed
+    // id is safe: only one of these is open at a time, and it's removed on close.
+    h.id = "bookmark-details-heading";
+    dialog.setAttribute("aria-labelledby", h.id);
     const address = document.createElement("p");
     address.className = "break";
     address.textContent = url;
