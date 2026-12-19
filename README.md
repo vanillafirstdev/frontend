@@ -68,6 +68,7 @@ A bookmark list that exercises every layer once:
 my-site/
 ├── index.html                  # Home: the bookmark list
 ├── about.html                  # A second page, to copy for new ones
+├── favicon.svg / favicon.ico   # The tab icon. Change both together
 ├── AGENTS.md / CLAUDE.md       # Instructions for AI coding assistants
 ├── assets/
 │   ├── css/
