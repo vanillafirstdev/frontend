@@ -31,7 +31,7 @@ function save(bookmarks) {
 }
 
 // Relative URL, so it works at a domain root, in a subfolder, or on GitHub Pages.
-async function loadStarterList() {
+export async function loadStarterList() {
   const response = await fetch("data/bookmarks.json");
   if (!response.ok) throw new Error(`HTTP ${response.status} loading data/bookmarks.json`);
   return response.json();
@@ -61,11 +61,13 @@ export function removeBookmark(bookmarks, id) {
   return { bookmarks: next, saved: save(next) };
 }
 
-export async function resetBookmarks() {
+// Deletes the saved list, so the next visit gets the starter list. Load the
+// starter list BEFORE calling this: if that fails, nothing has been lost.
+export function clearSaved() {
   try {
     localStorage.removeItem(KEY);
+    return true;
   } catch {
-    // Nothing saved, or storage blocked: either way the starter list is next.
+    return false;
   }
-  return loadStarterList();
 }

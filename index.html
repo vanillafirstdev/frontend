@@ -67,12 +67,26 @@
             <button class="btn btn-ghost" type="button" id="reset-bookmarks">Reset to starter list</button>
         </div>
 
+        <!-- role="alert": screen readers announce this as soon as main.js fills it in. -->
+        <p class="notice" id="reset-error" role="alert" hidden></p>
+
         <div class="grid" id="bookmark-list" aria-live="polite">
             <p class="notice" id="js-notice">Loading bookmarks… If this message stays, the JavaScript didn't load.
                Open the site through a local web server rather than by double-clicking <code>index.html</code>:
                the README explains why and how.</p>
         </div>
     </section>
+
+    <!-- Opened by main.js. method="dialog" closes it without sending anything, and the
+         clicked button's value becomes dialog.returnValue. Focus starts on the safe choice. -->
+    <dialog id="reset-dialog" aria-labelledby="reset-heading" aria-describedby="reset-description">
+        <h2 id="reset-heading">Reset bookmarks?</h2>
+        <p id="reset-description">Replace your bookmarks with the starter list? This can't be undone.</p>
+        <form class="toolbar" method="dialog">
+            <button class="btn btn-ghost" value="cancel" autofocus>Cancel</button>
+            <button class="btn" value="reset">Replace bookmarks</button>
+        </form>
+    </dialog>
 </main>
 
 <footer class="site-footer container">

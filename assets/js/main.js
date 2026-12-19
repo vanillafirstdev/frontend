@@ -1,16 +1,21 @@
 // assets/js/main.js — entry module for index.html.
 // Browsers resolve these imports themselves: no bundler, no node_modules.
 import "./components/bookmark-card.js";
-import { getBookmarks, addBookmark, removeBookmark, resetBookmarks } from "./lib/store.js";
+import { getBookmarks, addBookmark, removeBookmark, loadStarterList, clearSaved } from "./lib/store.js";
 import { validateBookmark, showErrors } from "./lib/validate.js";
 
 const form = document.getElementById("bookmark-form");
 const list = document.getElementById("bookmark-list");
 const count = document.getElementById("bookmark-count");
 const resetButton = document.getElementById("reset-bookmarks");
+const resetDialog = document.getElementById("reset-dialog");
+const resetError = document.getElementById("reset-error");
 
 // The page's one piece of state. Every change replaces it and calls render().
 let bookmarks = [];
+
+// Fetched when Reset is clicked, used only if the visitor confirms.
+let starterList = [];
 
 function render() {
   const cards = bookmarks.map((bookmark) => {
@@ -73,8 +78,31 @@ list.addEventListener("bookmark-remove", (event) => {
   render();
 });
 
+// Reset, step 1: fetch the starter list, then ask. Fetching first means a failed
+// request can't leave the visitor with their bookmarks deleted and no replacement.
 resetButton.addEventListener("click", async () => {
-  bookmarks = await resetBookmarks();
+  resetError.hidden = true;
+  resetError.textContent = "";
+
+  try {
+    starterList = await loadStarterList();
+  } catch (error) {
+    resetError.textContent = `Couldn't load the starter list, so nothing was changed: ${error.message}`;
+    resetError.hidden = false;
+    return;
+  }
+  resetDialog.showModal();
+});
+
+// Reset, step 2: the dialog closed. Only the "Replace bookmarks" button gives "reset".
+resetDialog.addEventListener("close", () => {
+  const confirmed = resetDialog.returnValue === "reset";
+  // Esc doesn't set a returnValue, so clear it or the last answer could be reused.
+  resetDialog.returnValue = "";
+  if (!confirmed) return;
+
+  bookmarks = starterList;
+  warnIfNotSaved(clearSaved());
   render();
 });
 
