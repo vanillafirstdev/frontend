@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Tells the browser dark mode is supported before the CSS arrives, to help avoid a white flash. -->
+    <meta name="color-scheme" content="light dark">
     <!-- Content-Security-Policy as a meta tag, because a static site can't send headers.
          Only scripts and styles from this site run: no inline <script>, no onclick="", no style="".
          base-uri 'none' ignores any <base> tag, which could redirect every relative link and file.
